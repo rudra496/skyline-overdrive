@@ -3,7 +3,7 @@
 A **60-second, offline-ready PWA booth arcade game** engineered for high-throughput Cloud9 convention lines: **zero install, 3-second reset, live AI attract mode, Solo Blitz + 2P Local Duel, synthesized Web Audio SFX, Dash-Parry mechanics, local high-score board, and downloadable PNG share cards.**
 
 - **Category:** Category 3 — Event Mini Game (`Cloud9 × JetBrains: Sky's The Limit Hackathon 2026`)
-- **Live Demo:** `https://rudra496.github.io/skyline-overdrive/`
+- **Live Demo:** `https://rudrasarker.is-a.dev/skyline-overdrive/`
 - **IP Safety:** 100% original geometric procedural art and Web Audio synth — zero third-party or copyrighted Riot assets.
 - **License:** MIT (`LICENSE` at repository root).
 
