@@ -231,3 +231,49 @@ kbd {
   #leaderboard { grid-template-columns: 1fr; }
   .badge { display: none; }
 }
+
+/* 3-Game Expo Arcade Strip */
+.arcade-strip {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.arcade-label {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #7dd3fc;
+  font-weight: 700;
+  text-align: left;
+}
+.cab-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(15, 39, 71, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #f8fafc;
+  text-decoration: none;
+  text-align: left;
+  transition: transform 0.14s, border-color 0.14s, background 0.14s;
+}
+.cab-link:hover {
+  transform: translateY(-1px);
+  border-color: var(--cyan);
+  background: rgba(0, 174, 239, 0.18);
+}
+.cab-link img {
+  width: 48px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  flex-shrink: 0;
+}
+.cab-link span { display: flex; flex-direction: column; line-height: 1.2; }
+.cab-link strong { font-size: 11px; letter-spacing: 0.06em; }
+.cab-link small { font-size: 10px; color: #94a3b8; }
