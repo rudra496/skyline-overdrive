@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#061325" />
+  <meta name="description" content="SKYLINE OVERDRIVE — 60-second Cloud9-inspired expo booth arcade mini-game. Offline-ready PWA, Solo Blitz & 2P Duel, PNG share cards." />
+  <title>SKYLINE OVERDRIVE — Expo Booth Mini-Game</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="shell">
+    <header class="hud-top">
+      <div class="brand">
+        <span class="dot"></span>
+        <span class="brand-name">SKYLINE <strong>OVERDRIVE</strong></span>
+        <span class="badge">EXPO KIOSK · 60S</span>
+      </div>
+      <div class="hud-stats" aria-live="polite">
+        <div class="pill"><span class="k">TIME</span><span id="hud-time" class="v">60.0</span></div>
+        <div class="pill"><span class="k" id="p1-label">SCORE</span><span id="hud-score" class="v cyan">0</span></div>
+        <div class="pill" id="p2-pill" hidden><span class="k">P2</span><span id="hud-score2" class="v gold">0</span></div>
+        <div class="pill"><span class="k">COMBO</span><span id="hud-combo" class="v mint">×1</span></div>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-mute" class="icon-btn" type="button" title="Toggle Audio">🔊</button>
+        <button id="btn-kiosk" class="icon-btn" type="button" title="Toggle Fullscreen Kiosk">⛶</button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause / Reset" hidden>⏸</button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <canvas id="arena" width="1280" height="720"></canvas>
+
+      <!-- Title / Attract Overlay -->
+      <section id="overlay-title" class="overlay">
+        <div class="card hero-card">
+          <p class="eyebrow">OFFLINE-READY BOOTH ARCADE · ZERO INSTALL · 3-SEC RESET</p>
+          <h1>SKYLINE <span>OVERDRIVE</span></h1>
+          <p class="lead">Thread pulsing sky-storm gates, chain Energy Orbs for <strong>×8</strong> multipliers, and time your <strong>Dash-Parry</strong> right through incoming beams. Built for nonstop convention lines — exactly 60 seconds per run.</p>
+          <div class="mode-row">
+            <button id="btn-play-solo" class="btn primary" type="button">▶ PLAY SOLO BLITZ (60s)</button>
+            <button id="btn-play-duel" class="btn secondary" type="button">⚔ 2P BOOTH DUEL (SAME SCREEN)</button>
+          </div>
+          <div class="controls-grid">
+            <div><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Move</div>
+            <div><kbd>SPACE</kbd> / <kbd>SHIFT</kbd> Dash-Parry</div>
+            <div><kbd>P2</kbd> Arrows + <kbd>ENTER</kbd></div>
+            <div><kbd>TOUCH</kbd> Drag + Tap Dash</div>
+          </div>
+          <div class="board-wrap">
+            <div class="board-head">
+              <span>TOP BOOTH SCORES (LOCAL)</span>
+              <span id="best-tag" class="cyan">BEST: 0</span>
+            </div>
+            <ol id="leaderboard"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Overlay -->
+      <section id="overlay-end" class="overlay" hidden>
+        <div class="card end-card">
+          <p id="end-eyebrow" class="eyebrow">RUN COMPLETE · 3-SECOND BOOTH TURNAROUND</p>
+          <h2 id="end-title">SOLO BLITZ COMPLETE</h2>
+          <div class="end-metrics">
+            <div class="m"><span class="mk" id="end-k1">SCORE</span><span class="mv cyan" id="end-score">0</span></div>
+            <div class="m"><span class="mk" id="end-k2">MAX COMBO</span><span class="mv mint" id="end-combo">×1</span></div>
+            <div class="m"><span class="mk" id="end-k3">PARRIES</span><span class="mv gold" id="end-parries">0</span></div>
+            <div class="m"><span class="mk" id="end-k4">RANK</span><span class="mv" id="end-rank">B</span></div>
+          </div>
+          <form id="save-score-form" class="save-row">
+            <input id="player-tag" type="text" maxlength="10" placeholder="PLAYER TAG (e.g. RUDRA)" autocomplete="off" />
+            <button class="btn small primary" type="submit">Save Score</button>
+          </form>
+          <div class="mode-row">
+            <button id="btn-share-card" class="btn secondary" type="button">⬇ Download Share Card PNG</button>
+            <button id="btn-replay" class="btn primary" type="button">↻ Play Again</button>
+            <button id="btn-home" class="btn ghost" type="button">Home</button>
+          </div>
+          <p id="auto-reset-note" class="tiny">Kiosk idle? Returns to live attract mode automatically in <span id="reset-countdown">25</span>s.</p>
+        </div>
+      </section>
+
+      <!-- Touch Controls (Mobile / Tablet Expo) -->
+      <div id="touch-bar" class="touch-bar" hidden>
+        <button id="btn-touch-dash" type="button">DASH / PARRY</button>
+      </div>
+    </main>
+
+    <footer class="hud-bot">
+      <span>100% original procedural art &amp; Web Audio · Zero copyrighted game assets · Runs offline via Service Worker</span>
+      <span id="status-line">READY · ATTRACT MODE</span>
+    </footer>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
