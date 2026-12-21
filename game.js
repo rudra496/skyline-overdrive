@@ -1,3 +1,6 @@
+import { rankFor, scoreWithCombo, sortLeaderboard } from "./game-logic.mjs";
+import { loadHighContrastPreference, saveHighContrastPreference } from "./accessibility-preferences.mjs";
+
 (() => {
   "use strict";
 
@@ -36,11 +39,16 @@
     tagInput: document.getElementById("player-tag"),
     resetCount: document.getElementById("reset-countdown"),
     btnMute: document.getElementById("btn-mute"),
+    btnContrast: document.getElementById("btn-contrast"),
     btnKiosk: document.getElementById("btn-kiosk"),
     btnPause: document.getElementById("btn-pause"),
     touchBar: document.getElementById("touch-bar"),
     btnTouchDash: document.getElementById("btn-touch-dash"),
   };
+
+  let highContrast = loadHighContrastPreference();
+  document.documentElement.classList.toggle("high-contrast", highContrast);
+  ui.btnContrast.setAttribute("aria-pressed", String(highContrast));
 
   // Web Audio Synth (zero external assets, offline safe)
   const audio = {
@@ -114,16 +122,8 @@
     ui.bestTag.textContent = `BEST: ${rows[0] ? Number(rows[0].score).toLocaleString() : 0}`;
   }
 
-  function rankFor(score) {
-    if (score >= 7000) return "S+";
-    if (score >= 5200) return "S";
-    if (score >= 3800) return "A";
-    if (score >= 2400) return "B";
-    return "C";
-  }
-
   const keys = new Set();
-  const pointer = { active: false, x: W * 0.5, y: H * 0.5 };
+  const pointer = { active: false, pointerId: null, x: W * 0.5, y: H * 0.5 };
 
   window.addEventListener("keydown", (e) => {
     const code = e.code;
@@ -145,20 +145,35 @@
 
   canvas.addEventListener("pointerdown", (e) => {
     if (state.mode !== "playing" || state.duel) return;
+    e.preventDefault();
     pointer.active = true;
-    const pt = toArena(e);
-    pointer.x = pt.x; pointer.y = pt.y;
+    pointer.pointerId = e.pointerId;
+    canvas.setPointerCapture?.(e.pointerId);
+    updatePointer(e);
   });
   canvas.addEventListener("pointermove", (e) => {
-    if (!pointer.active || state.mode !== "playing" || state.duel) return;
-    const pt = toArena(e);
-    pointer.x = pt.x; pointer.y = pt.y;
+    if (!pointer.active || pointer.pointerId !== e.pointerId || state.mode !== "playing" || state.duel) return;
+    updatePointer(e);
   });
-  window.addEventListener("pointerup", () => { pointer.active = false; });
+  function releasePointer(e) {
+    if (pointer.pointerId !== e.pointerId) return;
+    pointer.active = false;
+    pointer.pointerId = null;
+  }
+  canvas.addEventListener("pointerup", releasePointer);
+  canvas.addEventListener("pointercancel", releasePointer);
+  canvas.addEventListener("lostpointercapture", releasePointer);
+  window.addEventListener("pointerup", releasePointer);
 
   function toArena(e) {
     const r = canvas.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+  }
+
+  function updatePointer(e) {
+    const pt = toArena(e);
+    pointer.x = Math.max(0, Math.min(W, pt.x));
+    pointer.y = Math.max(0, Math.min(H, pt.y));
   }
 
   // Stars / parallax background grid
@@ -519,7 +534,7 @@
           p.maxCombo = Math.max(p.maxCombo, p.combo);
           p.comboTimer = 3.2;
           p.orbs += 1;
-          const gain = o.pts * p.combo;
+          const gain = scoreWithCombo(o.pts, p.combo);
           p.score += gain;
           burst(o.x, o.y, o.golden ? "#f59e0b" : "#00aeef", o.golden ? 18 : 11, 240);
           if (!isAttract) {
@@ -711,8 +726,9 @@
       const blink = p.invuln > 0 && p.dashTime <= 0 && Math.floor(p.invuln * 16) % 2 === 0;
       ctx.globalAlpha = blink ? 0.45 : 1;
       ctx.shadowBlur = p.dashTime > 0 ? 30 : 18;
-      ctx.shadowColor = p.dashTime > 0 ? "#fbbf24" : p.color;
-      ctx.fillStyle = p.dashTime > 0 ? "#ffffff" : p.color;
+      const playerColor = highContrast ? (p.id === 1 ? "#66e6ff" : "#ffe66d") : p.color;
+      ctx.shadowColor = p.dashTime > 0 ? "#fbbf24" : playerColor;
+      ctx.fillStyle = p.dashTime > 0 ? "#ffffff" : playerColor;
       // Diamond jet craft (100% original geometric icon)
       const ang = Math.atan2(p.vy || 0, p.vx || 1);
       ctx.translate(p.x, p.y);
@@ -726,6 +742,18 @@
       ctx.fill();
       ctx.restore();
 
+      if (highContrast) {
+        ctx.save();
+        ctx.font = "900 13px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#000";
+        ctx.strokeText(`P${p.id}`, p.x, p.y + p.r + 18);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(`P${p.id}`, p.x, p.y + p.r + 18);
+        ctx.restore();
+      }
+
       // Dash cooldown ring
       if (p.dashCd > 0) {
         const prog = 1 - p.dashCd / 0.75;
@@ -735,6 +763,30 @@
         ctx.arc(p.x, p.y, p.r + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
         ctx.stroke();
       }
+    }
+
+    if (pointer.active && state.mode === "playing" && !state.duel) {
+      ctx.save();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 3;
+      ctx.shadowColor = "#000";
+      ctx.shadowBlur = 4;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 17, 0, Math.PI * 2);
+      ctx.moveTo(pointer.x - 24, pointer.y);
+      ctx.lineTo(pointer.x - 10, pointer.y);
+      ctx.moveTo(pointer.x + 10, pointer.y);
+      ctx.lineTo(pointer.x + 24, pointer.y);
+      ctx.moveTo(pointer.x, pointer.y - 24);
+      ctx.lineTo(pointer.x, pointer.y - 10);
+      ctx.moveTo(pointer.x, pointer.y + 10);
+      ctx.lineTo(pointer.x, pointer.y + 24);
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 11px Segoe UI, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("DRAG TARGET", pointer.x + 23, pointer.y - 20);
+      ctx.restore();
     }
 
     // Particles
@@ -822,6 +874,12 @@
   document.getElementById("btn-replay").addEventListener("click", () => startGame(state.duel));
   document.getElementById("btn-home").addEventListener("click", goTitle);
   document.getElementById("btn-share-card").addEventListener("click", downloadShareCard);
+  ui.btnContrast.addEventListener("click", () => {
+    highContrast = !highContrast;
+    document.documentElement.classList.toggle("high-contrast", highContrast);
+    ui.btnContrast.setAttribute("aria-pressed", String(highContrast));
+    saveHighContrastPreference(highContrast);
+  });
   ui.btnTouchDash.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     if (state.mode === "playing") triggerDash(state.players[0]);
@@ -841,7 +899,7 @@
     const name = (ui.tagInput.value || "PLAYER").trim().toUpperCase().slice(0, 10);
     const rows = loadBoard();
     rows.push({ name, score: state.lastResult.score, mode: "SOLO" });
-    rows.sort((a, b) => b.score - a.score);
+    sortLeaderboard(rows);
     saveBoard(rows);
     renderBoard();
     state.savedThisRun = true;

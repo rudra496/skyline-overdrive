@@ -25,6 +25,7 @@
         <div class="pill"><span class="k">COMBO</span><span id="hud-combo" class="v mint">×1</span></div>
       </div>
       <div class="hud-actions">
+        <button id="btn-contrast" class="icon-btn" type="button" title="Toggle high-contrast, colorblind-safe HUD" aria-label="Toggle high-contrast, colorblind-safe HUD" aria-pressed="false">HC</button>
         <button id="btn-mute" class="icon-btn" type="button" title="Toggle Audio">🔊</button>
         <button id="btn-kiosk" class="icon-btn" type="button" title="Toggle Fullscreen Kiosk">⛶</button>
         <button id="btn-pause" class="icon-btn" type="button" title="Pause / Reset" hidden>⏸</button>
@@ -97,6 +98,7 @@
 
       <!-- Touch Controls (Mobile / Tablet Expo) -->
       <div id="touch-bar" class="touch-bar" hidden>
+        <span class="touch-hint">DRAG TO STEER</span>
         <button id="btn-touch-dash" type="button">DASH / PARRY</button>
       </div>
     </main>
@@ -106,6 +108,6 @@
       <span id="status-line">READY · ATTRACT MODE</span>
     </footer>
   </div>
-  <script src="game.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
